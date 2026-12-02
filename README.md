@@ -54,7 +54,7 @@ The hybrid beats either approach on its own and is about 3.9× better than recom
 ## 🚀 Quick start
 
 ```bash
-git clone https://github.com/<your-username>/ai-product-recommender.git
+git clone https://github.com/bardhanarjun-rgb/ai-product-recommender.git
 cd ai-product-recommender
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
@@ -73,7 +73,7 @@ python scripts/generate_data.py     # regenerate the sample dataset
 
 ## ☁️ Deploy a free live demo
 
-1. Fork or push this repo to GitHub.
+1. Fork this repo (or use it directly if it is yours).
 2. Go to [share.streamlit.io](https://share.streamlit.io), sign in with GitHub, and click **Create app**.
 3. Pick this repo, branch `main` and main file `app.py`, then click **Deploy**.
 
