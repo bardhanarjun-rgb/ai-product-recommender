@@ -1,4 +1,4 @@
-"""AI Product Recommender: hybrid content-based + collaborative filtering."""
+"""Smart Shop Recommender: hybrid content-based + collaborative filtering."""
 from .data import format_inr, generate_products, generate_ratings, generate_users, load_data, load_users
 from .models import (
     CollaborativeRecommender,

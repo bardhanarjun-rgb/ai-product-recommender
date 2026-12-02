@@ -1,4 +1,4 @@
-"""Streamlit front end for the AI Product Recommender (India edition).
+"""Streamlit front end for Smart Shop Recommender (India edition).
 
 Run locally:  streamlit run app.py
 """
@@ -9,7 +9,7 @@ import streamlit as st
 from recommender import HybridRecommender, format_inr, load_data, load_users
 from recommender.evaluate import evaluate
 
-st.set_page_config(page_title="AI Product Recommender", page_icon="🛍️", layout="wide")
+st.set_page_config(page_title="Smart Shop Recommender", page_icon="🛍️", layout="wide")
 
 CATEGORY_ICONS = {
     "Mobiles & Electronics": "📱", "Fashion": "👗", "Home & Kitchen": "🍳",
@@ -84,7 +84,7 @@ def show_grid(items, cols=3):
 
 
 # ---------------- Sidebar ----------------
-st.sidebar.title("🛍️ AI Product Recommender")
+st.sidebar.title("🛍️ Smart Shop Recommender")
 st.sidebar.caption("Smart recommendations for Indian shoppers, using content-based "
                    "filtering (TF-IDF) and collaborative filtering (matrix factorization).")
 mode = st.sidebar.radio("Mode", [

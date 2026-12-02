@@ -1,4 +1,4 @@
-# 🛍️ AI Product Recommendation System (India)
+# 🛍️ Smart Shop Recommender: AI Product Recommendation System for India
 
 A hybrid product recommender for Indian e-commerce that combines **content-based filtering** (what a product *is*) with **collaborative filtering** (what *similar shoppers* liked). It ships with a Streamlit web app, a sample e-commerce dataset, offline evaluation and tests, so you can clone it and run it in under a minute.
 
