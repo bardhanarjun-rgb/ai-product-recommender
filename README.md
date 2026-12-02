@@ -2,6 +2,10 @@
 
 A hybrid product recommender that combines **content-based filtering** (what a product *is*) with **collaborative filtering** (what *similar shoppers* liked). It ships with a Streamlit web app, a sample e-commerce dataset, offline evaluation and tests, so you can clone it and run it in under a minute.
 
+### 🔴 [Try the live demo →](https://ai-appuct-recommender-2112.streamlit.app/)
+
+No installation needed: open the link, pick a shopper, and adjust the sliders.
+
 ![App screenshot](docs/screenshot.png)
 
 ## ✨ Features
