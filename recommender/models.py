@@ -191,6 +191,7 @@ class HybridRecommender:
     def recommend(self, user_id=None, rated: dict | None = None, k: int = 10,
                   alpha: float | None = None, categories: list[str] | None = None,
                   price_range: tuple[float, float] | None = None,
+                  min_discount: int = 0,
                   diversity: float = 0.0, exclude_rated: bool = True) -> list[Recommendation]:
         if rated is None:
             rated = self.user_history(user_id)
@@ -206,6 +207,8 @@ class HybridRecommender:
         if price_range:
             price = self.products["price"].to_numpy()
             mask &= (price >= price_range[0]) & (price <= price_range[1])
+        if min_discount and "discount_pct" in self.products:
+            mask &= self.products["discount_pct"].to_numpy() >= min_discount
 
         candidates = np.where(mask)[0]
         if len(candidates) == 0:

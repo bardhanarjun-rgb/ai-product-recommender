@@ -1,25 +1,29 @@
-"""Streamlit front end for the AI Product Recommender.
+"""Streamlit front end for the AI Product Recommender (India edition).
 
 Run locally:  streamlit run app.py
 """
+import numpy as np
 import pandas as pd
 import streamlit as st
 
-from recommender import HybridRecommender, load_data
+from recommender import HybridRecommender, format_inr, load_data, load_users
 from recommender.evaluate import evaluate
 
 st.set_page_config(page_title="AI Product Recommender", page_icon="🛍️", layout="wide")
 
 CATEGORY_ICONS = {
-    "Electronics": "🎧", "Books": "📚", "Home & Kitchen": "🏠",
-    "Sports & Outdoors": "🏕️", "Beauty & Personal Care": "🧴", "Fashion": "👟",
+    "Mobiles & Electronics": "📱", "Fashion": "👗", "Home & Kitchen": "🍳",
+    "Beauty & Personal Care": "🧴", "Grocery & Gourmet": "🛒", "Books": "📚",
+    "Sports & Fitness": "🏏",
 }
+PRICE_POINTS = [0, 250, 500, 1000, 2000, 5000, 10000, 20000, 50000]
+DISCOUNTS = {"Any": 0, "10% or more": 10, "30% or more": 30, "50% or more": 50}
 
 
 @st.cache_resource(show_spinner="Training models…")
 def get_model():
     products, ratings = load_data()
-    return HybridRecommender().fit(products, ratings), products, ratings
+    return HybridRecommender().fit(products, ratings), products, ratings, load_users()
 
 
 @st.cache_data(show_spinner="Running offline evaluation…")
@@ -28,24 +32,47 @@ def get_metrics(alpha: float, k: int):
     return evaluate(products, ratings, k=k, alpha=alpha)
 
 
-model, products, ratings = get_model()
+model, products, ratings, users = get_model()
 by_id = products.set_index("product_id")
+user_names = users.set_index("user_id") if len(users) else None
+counts = pd.Series(model.popularity.counts_, index=model.product_ids)
+bestseller_cut = np.percentile(counts, 90)
+
+
+def shopper_label(u):
+    n = len(model.user_history(u))
+    if user_names is not None and u in user_names.index:
+        row = user_names.loc[u]
+        return f"{row['name']} from {row['city']} · {n} ratings"
+    return f"Shopper #{u} · {n} ratings"
+
+
+def price_line(p) -> str:
+    line = f"### {format_inr(p['price'])}"
+    if "mrp" in p and p["mrp"] > p["price"]:
+        line += f" &nbsp;<span style='font-size:0.9rem;color:#888'><s>M.R.P. {format_inr(p['mrp'])}</s></span>"
+        line += f" &nbsp;<span style='font-size:0.9rem;color:#16a34a;font-weight:600'>{int(p['discount_pct'])}% off</span>"
+    return line
 
 
 def product_card(pid, subtitle=None, extra=None):
     p = by_id.loc[pid]
-    icon = CATEGORY_ICONS.get(p["category"], "🛒")
+    icon = CATEGORY_ICONS.get(p["category"], "🛍️")
     with st.container(border=True):
-        st.markdown(f"#### {icon} {p['name']}")
-        st.caption(f"{p['category']} · {p.get('brand', '')} · **${p['price']:.2f}**")
-        if pid in model.popularity.product_ids:
-            i = model.index_[pid]
-            n = model.popularity.counts_[i]
-            if n:
-                st.caption(f"⭐ {model.popularity.means_[i]:.1f} avg from {n} ratings")
+        if counts.get(pid, 0) >= bestseller_cut:
+            st.markdown(":orange-badge[🔥 Bestseller]")
+        st.markdown(f"**{icon} {p['name']}**")
+        st.caption(f"{p.get('brand', '')} · {p['category']}")
+        i = model.index_[pid]
+        n = model.popularity.counts_[i]
+        if n:
+            st.markdown(f":green-badge[{model.popularity.means_[i]:.1f} ★] "
+                        f"<span style='color:#888;font-size:0.85rem'>({format_inr(n, symbol=False)} ratings)</span>",
+                        unsafe_allow_html=True)
+        st.markdown(price_line(p), unsafe_allow_html=True)
         if subtitle:
-            st.markdown(f"💡 _{subtitle}_")
-        if extra:
+            st.caption(f"💡 {subtitle}")
+        if extra is not None:
             st.progress(min(max(extra, 0.0), 1.0), text=f"Match {extra:.0%}")
 
 
@@ -58,108 +85,136 @@ def show_grid(items, cols=3):
 
 # ---------------- Sidebar ----------------
 st.sidebar.title("🛍️ AI Product Recommender")
-st.sidebar.caption("Hybrid of content-based filtering (TF-IDF) and "
-                   "collaborative filtering (matrix factorization).")
+st.sidebar.caption("Smart recommendations for Indian shoppers, using content-based "
+                   "filtering (TF-IDF) and collaborative filtering (matrix factorization).")
 mode = st.sidebar.radio("Mode", [
-    "👤 Recommend for a shopper",
-    "✨ New visitor (cold start)",
+    "👤 Recommended for you",
+    "✨ New visitor",
     "🔗 Similar products",
-    "📊 Model evaluation",
-    "📦 Browse catalog",
+    "🛍️ Browse catalogue",
+    "📊 Model accuracy",
 ])
 st.sidebar.divider()
-st.sidebar.subheader("Tuning")
-alpha = st.sidebar.slider("Collaborative ↔ Content blend (α)", 0.0, 1.0, 0.5, 0.05,
-                          help="1.0 = purely 'people like you also liked'; "
-                               "0.0 = purely 'similar to what you liked'.")
+st.sidebar.subheader("Customize")
+alpha = st.sidebar.slider("Collaborative ↔ Content blend", 0.0, 1.0, 0.5, 0.05,
+                          help="1.0 = 'shoppers like you also bought'; "
+                               "0.0 = 'similar to what you liked'.")
 k = st.sidebar.slider("Number of recommendations", 3, 24, 9, 3)
-diversity = st.sidebar.slider("Diversity", 0.0, 0.9, 0.2, 0.1,
-                              help="Re-ranks results (MMR) so they aren't all near-duplicates.")
-cats = sorted(products["category"].unique())
+diversity = st.sidebar.slider("Variety", 0.0, 0.9, 0.2, 0.1,
+                              help="Higher values mix in more different kinds of products.")
+cats = list(CATEGORY_ICONS) if set(CATEGORY_ICONS) == set(products["category"]) \
+    else sorted(products["category"].unique())
 cat_filter = st.sidebar.multiselect("Categories", cats)
-pmin, pmax = float(products["price"].min()), float(products["price"].max())
-price_range = st.sidebar.slider("Price range ($)", pmin, pmax, (pmin, pmax))
+price_range = st.sidebar.select_slider("Price", options=PRICE_POINTS,
+                                       value=(PRICE_POINTS[0], PRICE_POINTS[-1]),
+                                       format_func=lambda v: format_inr(v) + ("+" if v == PRICE_POINTS[-1] else ""))
+price_range = (price_range[0], np.inf if price_range[1] == PRICE_POINTS[-1] else price_range[1])
+min_discount = DISCOUNTS[st.sidebar.selectbox("Discount", list(DISCOUNTS))]
 st.sidebar.divider()
-st.sidebar.caption(f"{len(products)} products · {ratings.user_id.nunique()} shoppers · "
-                   f"{len(ratings):,} ratings")
+st.sidebar.caption(f"{format_inr(len(products), False)} products · "
+                   f"{format_inr(ratings.user_id.nunique(), False)} shoppers · "
+                   f"{format_inr(len(ratings), False)} ratings · prices in ₹ (INR)")
 
-filters = dict(k=k, alpha=alpha, diversity=diversity,
-               categories=cat_filter or None, price_range=price_range)
+filters = dict(k=k, alpha=alpha, diversity=diversity, categories=cat_filter or None,
+               price_range=price_range, min_discount=min_discount)
 
 # ---------------- Modes ----------------
 if mode.startswith("👤"):
-    st.title("Personalised recommendations")
-    users = sorted(ratings["user_id"].unique())
-    user_id = st.selectbox("Choose a shopper", users, index=0,
-                           format_func=lambda u: f"Shopper #{u} "
-                                                 f"({len(model.user_history(u))} ratings)")
+    st.title("Recommended for you")
+    shopper_ids = sorted(ratings["user_id"].unique())
+    user_id = st.selectbox("Choose a shopper", shopper_ids, index=0, format_func=shopper_label)
     history = model.user_history(user_id)
-    with st.expander(f"Shopper #{user_id}'s purchase & rating history", expanded=False):
+    with st.expander("Previously bought and rated", expanded=False):
         hist = (pd.DataFrame({"product_id": list(history), "rating": list(history.values())})
                 .merge(products, on="product_id")
                 .sort_values("rating", ascending=False))
-        st.dataframe(hist[["name", "category", "price", "rating"]], hide_index=True,
-                     width="stretch")
-        st.bar_chart(hist.groupby("category")["rating"].count(), horizontal=True)
+        hist["Price"] = hist["price"].map(format_inr)
+        hist["Your rating"] = hist["rating"].map(lambda r: "★" * r)
+        st.dataframe(hist[["name", "category", "Price", "Your rating"]]
+                     .rename(columns={"name": "Product", "category": "Category"}),
+                     hide_index=True, width="stretch")
     recs = model.recommend(user_id=user_id, **filters)
-    st.subheader("Recommended for you")
     if not recs:
-        st.info("No products match the current filters.")
+        st.info("No products match these filters. Try widening the price or discount.")
     show_grid([dict(pid=r.product_id, subtitle=r.reason, extra=r.score) for r in recs])
 
 elif mode.startswith("✨"):
-    st.title("New visitor — cold start")
-    st.write("Rate a few products you know. The model folds you into its learned "
-             "taste space instantly, no retraining needed.")
-    picks = st.multiselect("Pick products you've used", products["product_id"].tolist(),
-                           format_func=lambda pid: by_id.loc[pid, "name"], max_selections=10)
+    st.title("New here? Tell us what you like")
+    st.write("Pick a few products you've bought or liked and rate them. Recommendations "
+             "update instantly, with no sign-up or purchase history needed.")
+    picks = st.multiselect("Products you've used", products["product_id"].tolist(),
+                           format_func=lambda pid: f"{by_id.loc[pid, 'name']} ({format_inr(by_id.loc[pid, 'price'])})",
+                           max_selections=10, placeholder="Search e.g. kurta, pressure cooker, cricket bat")
     rated = {}
     if picks:
         cols = st.columns(min(len(picks), 4))
         for n, pid in enumerate(picks):
             with cols[n % len(cols)]:
                 rated[pid] = st.select_slider(by_id.loc[pid, "name"], options=[1, 2, 3, 4, 5],
-                                              value=5, key=f"r{pid}")
+                                              value=5, key=f"r{pid}",
+                                              format_func=lambda r: "★" * r)
+    st.subheader("Picked for you" if rated else "Trending now · top rated across India")
     recs = model.recommend(rated=rated, **filters)
-    st.subheader("Recommended for you" if rated else "Trending & top rated (rate items to personalise)")
     show_grid([dict(pid=r.product_id, subtitle=r.reason, extra=r.score) for r in recs])
 
 elif mode.startswith("🔗"):
     st.title("Similar products")
     pid = st.selectbox("Choose a product", products["product_id"].tolist(),
-                       format_func=lambda p: f"{by_id.loc[p, 'name']} — ${by_id.loc[p, 'price']:.2f}")
+                       format_func=lambda p: f"{by_id.loc[p, 'name']} · {format_inr(by_id.loc[p, 'price'])}")
     left, right = st.columns([1, 2])
     with left:
-        st.markdown("**Selected**")
+        st.markdown("**You're viewing**")
         product_card(pid, subtitle=by_id.loc[pid, "description"])
     with right:
+        st.markdown("**Customers who viewed this also viewed**")
         sim = model.similar_products(pid, k=k, alpha=alpha)
-        st.markdown("**Customers also considered**")
         show_grid([dict(pid=row.product_id,
-                        subtitle=f"Text match {row.content_similarity:.0%} · "
-                                 f"Co-rating match {max(row.also_bought_similarity, 0):.0%}",
+                        subtitle=f"Product match {row.content_similarity:.0%} · "
+                                 f"Bought together by similar shoppers {max(row.also_bought_similarity, 0):.0%}",
                         extra=row.similarity) for row in sim.itertuples()], cols=2)
 
-elif mode.startswith("📊"):
-    st.title("How good are the recommendations?")
+elif mode.startswith("🛍️"):
+    st.title("Browse catalogue")
+    c1, c2 = st.columns([3, 1])
+    q = c1.text_input("Search", placeholder="Search for products, brands and more")
+    sort = c2.selectbox("Sort by", ["Popularity", "Price: Low to High", "Price: High to Low",
+                                    "Discount", "Customer rating"])
+    view = products.copy()
+    view["rating"] = model.popularity.means_
+    view["ratings"] = model.popularity.counts_
+    if cat_filter:
+        view = view[view["category"].isin(cat_filter)]
+    view = view[(view["price"] >= price_range[0]) & (view["price"] <= price_range[1])
+                & (view["discount_pct"] >= min_discount)]
+    if q:
+        hit = (view["name"].str.contains(q, case=False) | view["tags"].str.contains(q, case=False)
+               | view["brand"].str.contains(q, case=False))
+        view = view[hit]
+    order = {"Popularity": ("ratings", False), "Price: Low to High": ("price", True),
+             "Price: High to Low": ("price", False), "Discount": ("discount_pct", False),
+             "Customer rating": ("rating", False)}[sort]
+    view = view.sort_values(order[0], ascending=order[1])
+    st.caption(f"Showing {format_inr(len(view), False)} products")
+    table = pd.DataFrame({
+        "Product": view["name"], "Brand": view["brand"], "Category": view["category"],
+        "Price": view["price"].map(format_inr), "M.R.P.": view["mrp"].map(format_inr),
+        "Discount": view["discount_pct"].map(lambda d: f"{d}% off" if d else "—"),
+        "Rating": view["rating"].map(lambda r: f"{r:.1f} ★" if r == r else "—"),
+        "Ratings": view["ratings"].map(lambda n: format_inr(n, False)),
+    })
+    st.dataframe(table, hide_index=True, width="stretch", height=600)
+
+else:
+    st.title("How accurate are the recommendations?")
     st.write("We hide 20% of each shopper's ratings, train on the rest, and check how many "
              "of the hidden products they **liked** (4–5★) appear in the top-K list.")
     eval_k = st.select_slider("K", options=[5, 10, 20], value=10)
     m = get_metrics(alpha, eval_k)
-    st.dataframe(m.style.format({c: "{:.3f}" for c in m.columns if c != "Model"})
-                 .highlight_max(subset=[c for c in m.columns if c != "Model"], color="#d4f4dd"),
+    metric_cols = [c for c in m.columns if c != "Model"]
+    st.dataframe(m.style.format({c: "{:.3f}" for c in metric_cols})
+                 .highlight_max(subset=metric_cols, color="#d4f4dd"),
                  hide_index=True, width="stretch")
     st.bar_chart(m.set_index("Model")[[f"NDCG@{eval_k}", f"Recall@{eval_k}"]], stack=False)
-    st.caption("NDCG rewards putting liked items near the top. Coverage = share of the catalog "
-               "that ever gets recommended (popularity-only shows the same few items to everyone).")
-
-else:
-    st.title("Product catalog")
-    view = products
-    if cat_filter:
-        view = view[view["category"].isin(cat_filter)]
-    view = view[(view["price"] >= price_range[0]) & (view["price"] <= price_range[1])]
-    q = st.text_input("Search")
-    if q:
-        view = view[view["name"].str.contains(q, case=False) | view["tags"].str.contains(q, case=False)]
-    st.dataframe(view.drop(columns=["description"]), hide_index=True, width="stretch")
+    st.caption("NDCG rewards putting liked items near the top. Coverage is the share of the "
+               "catalogue that ever gets recommended. A popularity-only list shows the same "
+               "few bestsellers to everyone.")

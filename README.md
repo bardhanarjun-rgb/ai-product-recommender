@@ -1,8 +1,8 @@
-# 🛍️ AI Product Recommendation System
+# 🛍️ AI Product Recommendation System (India)
 
-A hybrid product recommender that combines **content-based filtering** (what a product *is*) with **collaborative filtering** (what *similar shoppers* liked). It ships with a Streamlit web app, a sample e-commerce dataset, offline evaluation and tests, so you can clone it and run it in under a minute.
+A hybrid product recommender for Indian e-commerce that combines **content-based filtering** (what a product *is*) with **collaborative filtering** (what *similar shoppers* liked). It ships with a Streamlit web app, a sample e-commerce dataset, offline evaluation and tests, so you can clone it and run it in under a minute.
 
-### 🔴 [Try the live demo →](https://ai-appuct-recommender-2112.streamlit.app/)
+### 🔴 [Try the live demo →](https://ai-item-recommender-2112.streamlit.app/)
 
 No installation needed: open the link, pick a shopper, and adjust the sliders.
 
@@ -18,7 +18,15 @@ No installation needed: open the link, pick a shopper, and adjust the sliders.
 | 📊 **Model evaluation** | Live Precision@K, Recall@K, NDCG@K and catalog coverage for every model |
 | 📦 **Browse catalog** | Search and filter the product catalog |
 
-The sidebar has controls for the **collaborative ↔ content blend (α)**, the **number of results**, **diversity** (MMR re-ranking), **category** and **price range**.
+The **Customize** panel in the sidebar has controls for the collaborative ↔ content blend, the number of results, variety (MMR re-ranking), category, price band and minimum discount.
+
+## 🇮🇳 Built for Indian shoppers
+
+* **Prices in ₹ with Indian digit grouping**, e.g. ₹1,24,999 rather than ₹124,999, and price points that end in 9 (₹249, ₹1,299, ₹12,999)
+* **M.R.P., selling price and "% off"** on every product, as on Flipkart, Amazon.in and Myntra
+* **An Indian catalogue** of 280 products across 7 categories: kurtas, Banarasi sarees, Kolhapuri chappals, pressure cookers, mixer grinders, masala dabbas, ayurvedic skincare, basmati rice, desi ghee, UPSC/NEET/JEE prep books, cricket bats, carrom boards and more
+* **Indian shoppers**: 600 sample shoppers with Indian names in 20 cities (Mumbai, Bengaluru, Kochi, Guwahati…)
+* **Familiar shopping UI**: Bestseller badges, star ratings, "Customers who viewed this also viewed", price bands (Under ₹500 … ₹50,000+), discount filters (10%/30%/50% or more), and sorting by Popularity, Price: Low to High, Price: High to Low, Discount, or Customer rating
 
 ## 🧠 How it works
 
@@ -48,12 +56,14 @@ These are results on the bundled dataset: 20% of each user's ratings are held ou
 
 | Model | Precision@10 | Recall@10 | NDCG@10 | Catalog coverage |
 |---|---|---|---|---|
-| Popularity baseline | 0.051 | 0.103 | 0.081 | 9% |
-| Content-based | 0.151 | 0.307 | 0.258 | 100% |
-| Collaborative (SVD) | 0.157 | 0.316 | 0.277 | 83% |
-| **Hybrid (α = 0.5)** | **0.172** | **0.348** | **0.314** | 95% |
+| Popularity baseline | 0.049 | 0.102 | 0.080 | 6% |
+| Content-based | 0.145 | 0.328 | 0.263 | 100% |
+| Collaborative (SVD) | 0.149 | 0.330 | 0.284 | 78% |
+| **Hybrid (α = 0.5)** | **0.169** | **0.377** | **0.327** | 94% |
 
-The hybrid beats either approach on its own and is about 3.9× better than recommending best-sellers.
+The hybrid beats either approach on its own and is about 4× better than recommending bestsellers.
+
+![Catalogue](docs/catalogue.png)
 
 ## 🚀 Quick start
 
@@ -87,7 +97,9 @@ You'll get a public URL like `https://<name>.streamlit.app` to share with review
 
 Replace the two CSVs in `data/`:
 
-**`products.csv`** has the required columns `product_id, name, category, price, description`. The optional columns `brand, tags, price_tier` improve content matching.
+**`products.csv`** has the required columns `product_id, name, category, price, description`, with prices in ₹. The optional columns `mrp` and `discount_pct` enable M.R.P./"% off" display and the discount filter, and `brand, tags, price_tier` improve content matching.
+
+**`users.csv`** (optional) has the columns `user_id, name, city` and is used for display names in the shopper picker.
 
 **`ratings.csv`** has the required columns `user_id, product_id, rating` (1–5). If you only have purchases or clicks, use a constant such as `5`, or weight it by event type.
 
@@ -99,14 +111,14 @@ The loader validates columns and IDs on startup.
 ai-product-recommender/
 ├── app.py                    # Streamlit web app
 ├── recommender/
-│   ├── data.py               # sample data generator, loader, validation
+│   ├── data.py               # Indian catalogue generator, ₹ formatting, loader
 │   ├── models.py             # Popularity, Content, Collaborative, Hybrid models
 │   └── evaluate.py           # train/test split + Precision/Recall/NDCG
 ├── scripts/
 │   ├── generate_data.py
 │   └── evaluate.py
 ├── tests/test_recommender.py
-├── data/                     # products.csv, ratings.csv (synthetic sample)
+├── data/                     # products.csv, ratings.csv, users.csv (synthetic)
 └── .github/workflows/ci.yml  # runs tests on every push
 ```
 
@@ -119,7 +131,7 @@ ai-product-recommender/
 
 ## 📝 Notes
 
-The bundled dataset is **synthetic**. It is generated with hidden user preferences so the models have a real signal to learn, but it isn't real customer data. Brand names are fictional.
+The bundled dataset is **synthetic**. It is generated with hidden user preferences so the models have a real signal to learn, but it isn't real customer data. Brand names and shoppers are fictional, and prices are realistic Indian market ranges in ₹.
 
 ## License
 

@@ -1,5 +1,5 @@
 """AI Product Recommender: hybrid content-based + collaborative filtering."""
-from .data import generate_products, generate_ratings, load_data
+from .data import format_inr, generate_products, generate_ratings, generate_users, load_data, load_users
 from .models import (
     CollaborativeRecommender,
     ContentRecommender,
@@ -9,8 +9,9 @@ from .models import (
 )
 
 __all__ = [
-    "load_data", "generate_products", "generate_ratings",
+    "load_data", "load_users", "format_inr", "generate_products", "generate_ratings",
+    "generate_users",
     "HybridRecommender", "ContentRecommender", "CollaborativeRecommender",
     "PopularityRecommender", "Recommendation",
 ]
-__version__ = "1.0.0"
+__version__ = "1.1.0"

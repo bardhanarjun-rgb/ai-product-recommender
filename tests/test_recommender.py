@@ -6,7 +6,8 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from recommender import HybridRecommender, generate_products, generate_ratings  # noqa: E402
+from recommender import (  # noqa: E402
+    HybridRecommender, format_inr, generate_products, generate_ratings)
 from recommender.evaluate import evaluate  # noqa: E402
 
 
@@ -25,6 +26,8 @@ def model(data):
 def test_data_shape(data):
     products, ratings = data
     assert products["product_id"].is_unique
+    assert (products["mrp"] >= products["price"]).all()
+    assert products["price"].astype(int).astype(str).str.endswith("9").all()  # ₹x99-style pricing
     assert ratings["rating"].between(1, 5).all()
     assert set(ratings["product_id"]) <= set(products["product_id"])
 
@@ -43,10 +46,12 @@ def test_recommend_excludes_already_rated(model, data):
 def test_filters(model, data):
     _, ratings = data
     user = int(ratings["user_id"].iloc[0])
-    recs = model.recommend(user_id=user, k=5, categories=["Books"], price_range=(0, 30))
+    recs = model.recommend(user_id=user, k=5, categories=["Books"], price_range=(0, 500),
+                           min_discount=10)
+    assert recs
     for r in recs:
         row = model.products.iloc[model.index_[r.product_id]]
-        assert row["category"] == "Books" and row["price"] <= 30
+        assert row["category"] == "Books" and row["price"] <= 500 and row["discount_pct"] >= 10
 
 
 def test_cold_start_and_new_user(model, data):
@@ -78,3 +83,10 @@ def test_hybrid_beats_popularity(data):
     m = evaluate(*data, k=10, max_users=100).set_index("Model")
     hybrid = m.loc[[i for i in m.index if i.startswith("Hybrid")][0], "NDCG@10"]
     assert hybrid > m.loc["Popularity", "NDCG@10"]
+
+
+def test_indian_number_format():
+    assert format_inr(1299) == "₹1,299"
+    assert format_inr(124999) == "₹1,24,999"
+    assert format_inr(12345678) == "₹1,23,45,678"
+    assert format_inr(999, symbol=False) == "999"

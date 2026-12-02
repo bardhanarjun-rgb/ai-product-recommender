@@ -14,100 +14,153 @@ import pandas as pd
 
 DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 
+# Brand names are fictional. Prices are realistic Indian selling prices in INR.
 CATALOG = {
-    "Electronics": {
-        "brands": ["Voltix", "Sonara", "Nexon", "Pixelon", "Auralink"],
+    "Mobiles & Electronics": {
+        "brands": ["Zenvo", "Sonix", "Voltara", "Nimbus", "Tarang Audio"],
         "items": [
-            ("Wireless Earbuds", "bluetooth audio noise-cancelling portable", (29, 199)),
-            ("Over-Ear Headphones", "audio noise-cancelling studio comfort", (49, 349)),
-            ("Smartwatch", "fitness tracker heart-rate gps wearable", (79, 399)),
-            ("Bluetooth Speaker", "audio portable waterproof party", (25, 249)),
-            ("4K Action Camera", "camera video waterproof travel adventure", (99, 449)),
-            ("Mechanical Keyboard", "gaming typing rgb computer accessory", (39, 179)),
-            ("Wireless Mouse", "computer accessory ergonomic office", (15, 99)),
-            ("Power Bank 20000mAh", "charging portable travel battery", (19, 69)),
-            ("Smart Home Hub", "smart-home voice assistant automation", (49, 149)),
-            ("E-Reader", "reading books display travel", (89, 279)),
-        ],
-    },
-    "Books": {
-        "brands": ["Penfold Press", "Northwind Books", "Lumen House", "Quill & Co"],
-        "items": [
-            ("Machine Learning Handbook", "technology programming data-science ai learning", (25, 65)),
-            ("Python Crash Course", "programming technology beginner learning", (20, 45)),
-            ("Mystery Thriller Novel", "fiction mystery thriller suspense", (9, 25)),
-            ("Science Fiction Saga", "fiction sci-fi space adventure", (10, 30)),
-            ("Healthy Cooking Cookbook", "cooking recipes healthy kitchen food", (15, 40)),
-            ("Personal Finance Guide", "finance money investing self-help", (12, 35)),
-            ("Mindfulness Workbook", "self-help wellness meditation mindfulness", (10, 28)),
-            ("Travel Photography Guide", "photography travel camera learning", (18, 45)),
-            ("Startup Playbook", "business entrepreneurship startup leadership", (15, 40)),
-            ("World History Atlas", "history non-fiction maps education", (20, 60)),
-        ],
-    },
-    "Home & Kitchen": {
-        "brands": ["CasaNova", "Hearthly", "KitchenPro", "Nestwell"],
-        "items": [
-            ("Espresso Machine", "coffee kitchen appliance barista", (99, 599)),
-            ("Air Fryer", "cooking kitchen appliance healthy food", (49, 199)),
-            ("Chef's Knife Set", "cooking kitchen knives steel", (39, 249)),
-            ("Non-Stick Cookware Set", "cooking kitchen pans pots", (59, 299)),
-            ("Robot Vacuum", "cleaning smart-home automation floor", (149, 599)),
-            ("Scented Candle Set", "home decor relaxing fragrance", (15, 49)),
-            ("Memory Foam Pillow", "bedroom sleep comfort", (25, 89)),
-            ("Blender", "kitchen appliance smoothies healthy", (35, 179)),
-            ("Indoor Plant Pot Set", "home decor plants garden", (19, 59)),
-            ("Coffee Grinder", "coffee kitchen appliance barista", (25, 149)),
-        ],
-    },
-    "Sports & Outdoors": {
-        "brands": ["Trailbound", "PeakForm", "Stridex", "Aquaflex"],
-        "items": [
-            ("Yoga Mat", "fitness yoga exercise home-workout wellness", (19, 89)),
-            ("Adjustable Dumbbells", "fitness strength home-workout gym", (79, 399)),
-            ("Running Shoes", "running fitness footwear training", (59, 179)),
-            ("Hiking Backpack", "hiking outdoor travel camping adventure", (49, 199)),
-            ("Camping Tent", "camping outdoor hiking adventure", (79, 349)),
-            ("Insulated Water Bottle", "hydration outdoor gym travel", (15, 45)),
-            ("Resistance Bands", "fitness strength home-workout", (12, 39)),
-            ("Cycling Helmet", "cycling safety outdoor", (35, 149)),
-            ("Foam Roller", "fitness recovery yoga wellness", (15, 49)),
-            ("Trekking Poles", "hiking outdoor trekking adventure", (29, 119)),
-        ],
-    },
-    "Beauty & Personal Care": {
-        "brands": ["Glowra", "PureLeaf", "Velvetine", "DermaCalm"],
-        "items": [
-            ("Vitamin C Serum", "skincare face brightening serum", (15, 69)),
-            ("Hydrating Moisturizer", "skincare face hydration daily", (12, 59)),
-            ("Sunscreen SPF 50", "skincare sun-protection daily outdoor", (10, 35)),
-            ("Electric Toothbrush", "oral-care hygiene rechargeable", (29, 149)),
-            ("Hair Dryer", "haircare styling appliance", (35, 249)),
-            ("Beard Trimmer", "grooming men rechargeable", (25, 99)),
-            ("Aromatherapy Diffuser", "wellness relaxing fragrance home", (19, 69)),
-            ("Natural Shampoo", "haircare natural organic", (8, 29)),
-            ("Face Cleanser", "skincare face cleansing daily", (8, 35)),
-            ("Massage Gun", "wellness recovery fitness massage", (59, 299)),
+            ("Wireless Earbuds", "audio bluetooth gaming-mode travel music", (999, 4999)),
+            ("Bluetooth Neckband", "audio bluetooth fast-charging music commute", (799, 2499)),
+            ("Smartwatch", "fitness wearable heart-rate bluetooth-calling", (1499, 7999)),
+            ("Bluetooth Speaker", "audio party portable music bass", (999, 5999)),
+            ("Power Bank 20000mAh", "charging travel fast-charging portable", (999, 2499)),
+            ("5G Smartphone 8GB RAM", "smartphone 5g camera gaming", (12999, 29999)),
+            ("Smart TV 43 inch 4K", "television entertainment streaming home", (19999, 39999)),
+            ("Wi-Fi Router Dual Band", "internet work-from-home networking", (1299, 4999)),
+            ("Keyboard Mouse Combo", "computer work-from-home office", (699, 2499)),
+            ("Fast Charger 65W", "charging smartphone fast-charging", (699, 1999)),
         ],
     },
     "Fashion": {
-        "brands": ["Urbanthread", "Northline", "Modiva", "Kestrel"],
+        "brands": ["Rangrez", "Tantu", "UrbanDesi", "Chhaya", "Kalakari"],
         "items": [
-            ("Leather Jacket", "outerwear leather style winter", (89, 399)),
-            ("Denim Jeans", "casual denim everyday", (35, 129)),
-            ("Running Jacket", "activewear running outdoor fitness", (45, 169)),
-            ("Canvas Sneakers", "footwear casual everyday", (35, 119)),
-            ("Wool Sweater", "knitwear winter cozy", (39, 149)),
-            ("Travel Duffel Bag", "bags travel weekend", (39, 199)),
-            ("Minimalist Wallet", "accessories leather slim", (19, 79)),
-            ("Sunglasses", "accessories sun-protection style outdoor", (25, 199)),
-            ("Silk Scarf", "accessories style elegant", (29, 129)),
-            ("Smart Casual Shirt", "office shirt everyday style", (29, 99)),
+            ("Cotton Kurta", "ethnic-wear cotton daily-wear festive", (499, 1999)),
+            ("Banarasi Silk Saree", "ethnic-wear silk wedding festive traditional", (1999, 9999)),
+            ("Kurta Pyjama Set", "ethnic-wear men festive wedding", (999, 3499)),
+            ("Anarkali Suit Set", "ethnic-wear women festive wedding", (1299, 4999)),
+            ("Nehru Jacket", "ethnic-wear men festive wedding", (1199, 3499)),
+            ("Slim Fit Jeans", "western-wear casual denim daily-wear", (799, 2499)),
+            ("Running Sports Shoes", "footwear sports running fitness", (999, 3999)),
+            ("Kolhapuri Chappals", "footwear ethnic-wear handcrafted traditional", (499, 1499)),
+            ("Oxidised Jhumka Earrings", "jewellery ethnic-wear festive handcrafted", (199, 799)),
+            ("Laptop Backpack", "bags office college travel", (699, 2499)),
+        ],
+    },
+    "Home & Kitchen": {
+        "brands": ["Rasoi Pro", "GharSe", "Pakwan", "Aangan", "Sujata Home"],
+        "items": [
+            ("Pressure Cooker 5L", "cookware indian-cooking kitchen daily-use", (1299, 3499)),
+            ("Mixer Grinder 750W", "appliance indian-cooking kitchen chutney masala", (2499, 6999)),
+            ("Non-Stick Tawa", "cookware indian-cooking roti dosa kitchen", (499, 1499)),
+            ("Stainless Steel Dinner Set", "dining steel kitchen family", (1499, 4999)),
+            ("RO Water Purifier", "appliance health water home", (6999, 18999)),
+            ("BLDC Ceiling Fan", "appliance energy-saving summer home", (2499, 5999)),
+            ("Induction Cooktop", "appliance indian-cooking kitchen energy-saving", (1799, 3999)),
+            ("Jaipuri Cotton Bedsheet", "home-decor cotton handcrafted traditional bedroom", (499, 1499)),
+            ("Electric Kettle", "appliance kitchen tea travel", (599, 1799)),
+            ("Wooden Masala Dabba", "kitchen indian-cooking masala storage", (299, 999)),
+        ],
+    },
+    "Beauty & Personal Care": {
+        "brands": ["Vedaroop", "Kesar Glow", "Ayurroop", "Neelam Naturals", "Saumya"],
+        "items": [
+            ("Neem Tulsi Face Wash", "skincare ayurvedic herbal daily-use", (149, 399)),
+            ("Kumkumadi Face Oil", "skincare ayurvedic glow saffron", (399, 1499)),
+            ("Smudge-Proof Kajal", "makeup eyes daily-use", (99, 299)),
+            ("Bhringraj Hair Oil", "haircare ayurvedic herbal hair-fall", (199, 599)),
+            ("Sunscreen SPF 50 PA++++", "skincare sun-protection summer daily-use", (299, 799)),
+            ("Beard Trimmer", "grooming men rechargeable", (899, 2499)),
+            ("Hair Dryer 1200W", "haircare styling appliance", (799, 2499)),
+            ("Herbal Shampoo", "haircare herbal ayurvedic daily-use", (199, 549)),
+            ("Matte Lipstick", "makeup lips festive", (199, 899)),
+            ("Haldi Chandan Ubtan", "skincare ayurvedic herbal glow traditional", (199, 599)),
+        ],
+    },
+    "Grocery & Gourmet": {
+        "brands": ["Khet Fresh", "Desi Pantry", "Swaadshala", "Annadata Organics"],
+        "items": [
+            ("Basmati Rice 5kg", "staples rice indian-cooking daily-use", (549, 1299)),
+            ("A2 Desi Cow Ghee 1L", "staples ghee healthy traditional", (799, 1799)),
+            ("Garam Masala 100g", "masala spices indian-cooking", (79, 249)),
+            ("Assam CTC Tea 1kg", "tea beverages chai daily-use", (399, 899)),
+            ("Cold-Pressed Mustard Oil 1L", "staples cooking-oil healthy indian-cooking", (199, 399)),
+            ("Premium Dry Fruits Mix 500g", "dry-fruits healthy snacks festive gifting", (499, 1299)),
+            ("Organic Jaggery Powder", "sweetener organic healthy traditional", (99, 299)),
+            ("Ragi Millet Flour 1kg", "millets healthy organic atta", (99, 249)),
+            ("Darjeeling Green Tea", "tea beverages healthy wellness", (299, 799)),
+            ("Homestyle Mango Pickle", "pickle achaar traditional indian-cooking", (149, 399)),
+        ],
+    },
+    "Books": {
+        "brands": ["Gyan Prakashan", "Akshar Books", "Pustak Ghar", "Vidya Publications"],
+        "items": [
+            ("UPSC Prelims Complete Guide", "exam-prep upsc civil-services study", (399, 999)),
+            ("NEET Biology Question Bank", "exam-prep neet medical study", (499, 1199)),
+            ("JEE Main Physics Practice Book", "exam-prep jee engineering study", (499, 1299)),
+            ("Hindi Novel Collection", "fiction hindi literature", (149, 399)),
+            ("Mahabharata Retold", "mythology fiction indian-culture", (199, 499)),
+            ("Personal Finance for Indians", "finance investing mutual-funds self-help", (249, 599)),
+            ("Modern Indian History", "history non-fiction exam-prep indian-culture", (299, 799)),
+            ("Bhagavad Gita with Commentary", "spirituality philosophy indian-culture", (199, 699)),
+            ("Startup India Playbook", "business startup entrepreneurship self-help", (299, 699)),
+            ("Panchatantra Stories for Kids", "children stories indian-culture", (149, 399)),
+        ],
+    },
+    "Sports & Fitness": {
+        "brands": ["Shikhar Sports", "Dhyan Fitness", "Pitch King", "Khiladi"],
+        "items": [
+            ("English Willow Cricket Bat", "cricket sports professional", (2999, 12999)),
+            ("Kashmir Willow Cricket Bat", "cricket sports beginner", (999, 2999)),
+            ("Cricket Kit Bag", "cricket sports bags", (899, 2999)),
+            ("Yoga Mat 6mm", "yoga fitness home-workout wellness", (399, 1499)),
+            ("Badminton Racquet", "badminton sports outdoor", (699, 3499)),
+            ("Football Size 5", "football sports outdoor", (399, 1499)),
+            ("PVC Dumbbell Set", "fitness strength home-workout gym", (999, 3999)),
+            ("21-Speed Geared Cycle", "cycling fitness outdoor commute", (8999, 19999)),
+            ("Carrom Board Full Size", "indoor-games family traditional", (999, 3499)),
+            ("Skipping Rope", "fitness cardio home-workout", (149, 499)),
         ],
     },
 }
 
 ADJECTIVES = ["Classic", "Pro", "Lite", "Max", "Eco", "Plus", "Elite", "Essential"]
+
+FIRST_NAMES = [
+    "Aarav", "Vivaan", "Aditya", "Arjun", "Rohan", "Karthik", "Siddharth", "Rahul", "Vikram",
+    "Ishaan", "Manish", "Suresh", "Anil", "Harpreet", "Imran", "Joseph", "Sanjay", "Nikhil",
+    "Priya", "Ananya", "Diya", "Kavya", "Meera", "Sneha", "Pooja", "Lakshmi", "Neha", "Aisha",
+    "Riya", "Shreya", "Divya", "Fatima", "Simran", "Anjali", "Deepa", "Gayatri", "Nandini", "Tanvi",
+]
+CITIES = [
+    "Mumbai", "Delhi", "Bengaluru", "Hyderabad", "Chennai", "Kolkata", "Pune", "Ahmedabad",
+    "Jaipur", "Lucknow", "Kochi", "Chandigarh", "Indore", "Bhubaneswar", "Guwahati", "Nagpur",
+    "Coimbatore", "Patna", "Surat", "Visakhapatnam",
+]
+
+
+def india_price(x: float) -> int:
+    """Round to the 'ends in 9' price points Indian stores use: ₹249, ₹1,299, ₹12,999."""
+    if x < 1000:
+        step = 10 if x < 300 else 50
+        return int(max(step, round(x / step) * step) - 1)
+    return int(max(100, round(x / 100) * 100) - 1) if x < 10000 else int(round(x / 1000) * 1000 - 1)
+
+
+def format_inr(amount: float, symbol: bool = True) -> str:
+    """Indian digit grouping: 1234567 -> ₹12,34,567."""
+    n = int(round(amount))
+    sign = "-" if n < 0 else ""
+    s = str(abs(n))
+    if len(s) > 3:
+        head, tail = s[:-3], s[-3:]
+        groups = []
+        while len(head) > 2:
+            groups.insert(0, head[-2:])
+            head = head[:-2]
+        if head:
+            groups.insert(0, head)
+        s = ",".join(groups) + "," + tail
+    return f"{sign}{'₹' if symbol else ''}{s}"
 
 
 def generate_products(seed: int = 42, variants_per_item: int = 4) -> pd.DataFrame:
@@ -119,26 +172,43 @@ def generate_products(seed: int = 42, variants_per_item: int = 4) -> pd.DataFram
             brands = rng.choice(spec["brands"], size=variants_per_item, replace=True)
             adjs = rng.choice(ADJECTIVES, size=variants_per_item, replace=False)
             for brand, adj in zip(brands, adjs):
-                price = float(np.round(rng.uniform(lo, hi), 2))
+                price = india_price(np.exp(rng.uniform(np.log(lo), np.log(hi))))
+                discount = int(rng.choice([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70],
+                                          p=[.04, .04, .1, .1, .12, .1, .1, .08, .08, .06, .06, .04, .04, .02, .02]))
+                mrp = india_price(price / (1 - discount / 100)) if discount else price
+                mrp = max(mrp, price)
+                discount = int(round(100 * (1 - price / mrp)))
+                if discount < 5:  # Indian stores don't advertise 1-4% off
+                    mrp, discount = price, 0
                 tier = "premium" if price > lo + 0.66 * (hi - lo) else (
                     "budget" if price < lo + 0.33 * (hi - lo) else "mid-range")
                 name = f"{brand} {base_name} {adj}"
-                description = (
-                    f"{name}: a {tier} {base_name.lower()} from {brand}. "
-                    f"Great for {', '.join(tags.split()[:3]).replace('-', ' ')}."
-                )
+                readable = ", ".join(t.replace("-", " ") for t in tags.split()[:3])
+                description = (f"{tier.capitalize()} {base_name.lower()} from {brand}. "
+                               f"Ideal for {readable}.")
                 rows.append({
                     "product_id": pid,
                     "name": name,
                     "category": category,
                     "brand": brand,
                     "price": price,
+                    "mrp": mrp,
+                    "discount_pct": discount,
                     "price_tier": tier,
                     "tags": tags,
                     "description": description,
                 })
                 pid += 1
     return pd.DataFrame(rows)
+
+
+def generate_users(n_users: int = 600, seed: int = 11) -> pd.DataFrame:
+    rng = np.random.default_rng(seed)
+    return pd.DataFrame({
+        "user_id": np.arange(1, n_users + 1),
+        "name": rng.choice(FIRST_NAMES, n_users),
+        "city": rng.choice(CITIES, n_users),
+    })
 
 
 def generate_ratings(products: pd.DataFrame, n_users: int = 600, seed: int = 7) -> pd.DataFrame:
@@ -196,10 +266,19 @@ def load_data(data_dir: Path | str = DATA_DIR) -> tuple[pd.DataFrame, pd.DataFra
         ratings = generate_ratings(products)
         products.to_csv(products_path, index=False)
         ratings.to_csv(ratings_path, index=False)
+        generate_users(ratings["user_id"].max()).to_csv(data_dir / "users.csv", index=False)
     products = pd.read_csv(products_path)
     ratings = pd.read_csv(ratings_path)
     validate(products, ratings)
     return products, ratings
+
+
+def load_users(data_dir: Path | str = DATA_DIR) -> pd.DataFrame:
+    """Optional shopper display names/cities (users.csv). Falls back to IDs."""
+    path = Path(data_dir) / "users.csv"
+    if path.exists():
+        return pd.read_csv(path)
+    return pd.DataFrame(columns=["user_id", "name", "city"])
 
 
 def validate(products: pd.DataFrame, ratings: pd.DataFrame) -> None:
